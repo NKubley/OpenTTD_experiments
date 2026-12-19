@@ -431,9 +431,11 @@ static void UpdateSignalsAroundSegment(SigFlags flags)
 		if (IsPbsSignal(sig) && GetRailReservationTrackBits(tile).Test(track)) continue;
 
 		/* determine whether the new state is red */
-		if (flags.Test(SigFlag::Train)) {
+		if (flags.Test(SigFlag::Train))
+		{
 			/* train in the segment */
-			newstate = SignalState::Red;
+			newstate = SignalState::Red;		
+
 		} else if (IsPbsSignal(sig) && flags.Any({SigFlag::Split, SigFlag::MultiEnter})) {
 			/* Turn path signals red if the segment has a junction or more than one way in. */
 			newstate = SignalState::Red;
@@ -450,6 +452,17 @@ static void UpdateSignalsAroundSegment(SigFlags flags)
 				}
 			} else { // entry, at least one exit, no green exit
 				if (IsPresignalEntry(tile, TrackdirToTrack(trackdir)) && flags.Test(SigFlag::Exit) && !flags.Test(SigFlag::Green)) newstate = SignalState::Red;
+			}
+		}
+
+		// Awg: what if signals glitch to green sometimes?
+		int gltich = (rand() % 10) + 1;
+		if (gltich <= 2)
+		{
+			switch (newstate) {
+				case SignalState::Red:
+					newstate = SignalState::Green;
+					break;
 			}
 		}
 
